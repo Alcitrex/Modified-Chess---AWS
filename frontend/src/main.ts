@@ -1,6 +1,6 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
-import { events } from "./event";
+import { events, isPawnsAsRooks } from "./event";
 
 
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
@@ -144,7 +144,10 @@ function checkIfValid(target: HTMLElement): boolean {
     console.log(startId, targetId, piece)
 
     switch (piece) {
-        case 'pawn':
+        case 'pawn': /*if the pawn to rooks event has been triggered*/
+            if(isPawnsAsRooks[playerTurn]){ 
+                return checkDirections(startId, targetId, STRAIGHT);
+            }
             const starterRow = [8, 9, 10, 11, 12, 13, 14, 15];
             if (starterRow.includes(startId) && startId + width * 2 === targetId ||
                 startId + width === targetId ||

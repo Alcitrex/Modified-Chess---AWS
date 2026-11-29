@@ -1,7 +1,14 @@
 import { Pawn, Bombs } from "./pieces";
 
 type Color = "black" | "white";
+
+/*This sets the condition if the person's pawns should act as rooks or not */
+export const isPawnsAsRooks: Record<Color, boolean> = { white: false, black: false };
+
 /*Gets all squares currently on the board*/
+
+
+
 function squares(): HTMLElement[] {
     return Array.from(document.querySelectorAll<HTMLElement>("#gameboard .square"));
 }
@@ -26,7 +33,13 @@ export function bombDeployed(color: Color): string {
     return "Reinforcements arrived!";
 }
 
+export function pawnToRook(color: Color): string {
+    isPawnsAsRooks[color] = true;
+    return "pawns now act as rooks"
+}
+
 // the list main.ts picks from
 export const events = [
     { name: "Reinforcements", run: bombDeployed },
+    { name: "Rook Pawns", run: pawnToRook},
 ];
