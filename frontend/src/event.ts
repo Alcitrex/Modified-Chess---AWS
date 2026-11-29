@@ -67,4 +67,5 @@ export function sheerChaos(): string {
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
     { name: "Pawn to Rooks", run: pawnToRook},
+    { name: "Sheer Chaos", run: sheerChaos}
 ];
