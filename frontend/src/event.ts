@@ -1,4 +1,4 @@
-import { Pawn, Bombs } from "./pieces";
+import { Pawn, Bombs, Queen, Rook, Bishop } from "./pieces";
 
 type Color = "black" | "white";
 
@@ -26,11 +26,12 @@ function onOwnSide(domIndex: number, color: Color): boolean {
 
 /*this function and the next deploys a bomb, then after the bomb moves, it explodes in a 3x3 radius*/
 export function bombDeployed(color: Color): string {
+    /*Checks all the squares that are empty on your side of the board*/
     const empty = squares().filter((sq, i) => !sq.firstChild && onOwnSide(i, color));
     if (empty.length === 0) return "No room on your side.";
     const spot = empty[Math.floor(Math.random() * empty.length)];
     placePiece(spot, Bombs, color);
-    return `Reinforcements arrived for ${color}!`;
+    return `Bombs arrived for ${color}!`;
 }
 export function explodeBomb(bombId: number, color: Color): void {
     const enemy: Color = color === "white" ? "black" : "white"; /*I'd prefer if it just eliminated other enemy units*/
@@ -50,6 +51,18 @@ export function pawnToRook(color: Color): string {
     return `Pawns now act as rooks for ${color}!`;
 }
 
+export function sheerChaos(): string {
+    
+    for (let n = 0; n < 10; n++){
+        const empty = squares().filter((sq, i) => !sq.firstChild); /*get the empty squares on either side*/
+        if (empty.length === 0) break;  /*if we can't place anymore keep exitting*/
+        const spot = empty[Math.floor(Math.random() * empty.length)];
+        const colorDeployed : Color = Math.random() < 0.5? "white" : "black";
+        placePiece(spot, Bombs, colorDeployed);
+    }
+
+    return `The field is littered with units for each side!`;
+}
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
