@@ -1,6 +1,6 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
-import { events, isPawnsAsRooks } from "./event";
+import { events, isPawnsAsRooks, explodeBomb } from "./event";
 
 
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
@@ -114,6 +114,12 @@ function dragdrop(e: DragEvent): void {
         }
         if (valid) {
             target.append(draggedElement);
+            /*the units we add can have abilities so we can check for them here*/
+            const unitDraggedName = draggedElement?.id;
+            if (draggedElement?.id === 'bombs') {
+                const bombId = Number(draggedElement.parentElement!.getAttribute("square-id"));
+                explodeBomb(bombId, playerTurn);
+            }
             checkForWin();
             changePlayer();
             return;

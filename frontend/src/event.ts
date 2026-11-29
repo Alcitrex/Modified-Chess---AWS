@@ -4,7 +4,7 @@ type Color = "black" | "white";
 
 /*This sets the condition if the person's pawns should act as rooks or not */
 export const isPawnsAsRooks: Record<Color, boolean> = { white: false, black: false };
-
+const bomb_explosion_points = [8, -8, 1, -1, 9, 7, -7, -9];
 /*Gets all squares currently on the board*/
 
 
@@ -24,7 +24,7 @@ function onOwnSide(domIndex: number, color: Color): boolean {
     return color === "white" ? domIndex >= 32 : domIndex < 32;
 }
 
-/* the events: each one takes the current player and returns a message*/
+/*this function and the next deploys a bomb, then after the bomb moves, it explodes in a 3x3 radius*/
 export function bombDeployed(color: Color): string {
     const empty = squares().filter((sq, i) => !sq.firstChild && onOwnSide(i, color));
     if (empty.length === 0) return "No room on your side.";
@@ -32,6 +32,18 @@ export function bombDeployed(color: Color): string {
     placePiece(spot, Bombs, color);
     return `Reinforcements arrived for ${color}!`;
 }
+export function explodeBomb(bombId: number, color: Color): void {
+    const enemy: Color = color === "white" ? "black" : "white"; /*I'd prefer if it just eliminated other enemy units*/
+    for (const step of bomb_explosion_points) {
+        const id = bombId + step;
+        if (Math.abs((id % 8) - (bombId % 8)) > 1) continue;   /*for like edge's*/
+        const square = document.querySelector<HTMLElement>(`[square-id="${id}"]`); /*find the square that has the id next to the bomb and check if it has an enemy*/
+        if (square?.firstElementChild?.firstElementChild?.classList.contains(enemy)) {
+            square.innerHTML = "";
+        }
+    }
+}
+
 
 export function pawnToRook(color: Color): string {
     isPawnsAsRooks[color] = true;
