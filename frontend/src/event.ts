@@ -58,7 +58,7 @@ export function sheerChaos(): string {
         if (empty.length === 0) break;  /*if we can't place anymore keep exitting*/
         const spot = empty[Math.floor(Math.random() * empty.length)];
         const colorDeployed : Color = Math.random() < 0.5? "white" : "black";
-        placePiece(spot, Bombs, colorDeployed);
+        placePiece(spot, Pawn, colorDeployed);
     }
 
     return `The field is littered with units for each side!`;
