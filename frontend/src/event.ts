@@ -30,12 +30,12 @@ export function bombDeployed(color: Color): string {
     if (empty.length === 0) return "No room on your side.";
     const spot = empty[Math.floor(Math.random() * empty.length)];
     placePiece(spot, Bombs, color);
-    return "Reinforcements arrived for ${color}!";
+    return `Reinforcements arrived for ${color}!`;
 }
 
 export function pawnToRook(color: Color): string {
     isPawnsAsRooks[color] = true;
-    return "Pawns now act as rooks for ${color}!";
+    return `Pawns now act as rooks for ${color}!`;
 }
 
 // the list main.ts picks from
