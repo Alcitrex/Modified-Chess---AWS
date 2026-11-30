@@ -79,6 +79,7 @@ path {
     height: 480px;
     display: flex;
     flex-wrap: wrap;
+    grid-area: board;     /* placed inside .board-frame */
 }
 
 #game-options {
@@ -107,3 +108,39 @@ path {
 
 .square img.black { outline: 3px solid #282828; border-radius: 50%; }
 .square img.white { outline: 3px solid #fff; border-radius: 50%; }
+
+/* Board coordinates */
+
+/* Rank labels left of the board, file labels below it.
+   "." marks the empty bottom-left corner. */
+.board-frame {
+    display: grid;
+    grid-template-areas:
+        "ranks board"
+        ".     files";
+    grid-template-columns: 30px 480px;
+    grid-template-rows: 480px 30px;
+}
+
+.board-ranks {
+    display: flex;
+    flex-direction: column;
+    grid-area: ranks;
+}
+
+.board-files {
+    display: flex;
+    grid-area: files;
+}
+
+.board-label {
+    align-items: center;
+    color: #333;
+    display: flex;
+    flex: 1;
+    font-family: sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    justify-content: center;
+    user-select: none;
+}
