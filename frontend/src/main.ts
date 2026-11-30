@@ -1,7 +1,9 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
 import { events, eventRules, explodeBomb } from "./event";
-import { compareBoards, readBoard, squareName, squarePosition } from "./record/board";
+import { compareBoards, readBoard, squareName, squarePosition, writeBoard } from "./record/board";
+import { replay } from "./record/replay";
+import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
 import type { Color, LogEntry, PieceType } from "./record/types";
 
 
@@ -152,7 +154,7 @@ interface PendingMove {
 
 /* Call once the move is finished; the board comparison picks up captures and explosions too */
 function recordMove(move: PendingMove): void {
-    gameLog.push({
+    addToLog({
         type: "move",
         color: move.color,
         piece: move.piece,
@@ -160,6 +162,11 @@ function recordMove(move: PendingMove): void {
         to: squareName(squarePosition(move.toSquare)),
         changes: compareBoards(move.boardBefore, readBoard()),
     });
+}
+
+function addToLog(entry: LogEntry): void {
+    gameLog.push(entry);
+    saveGame({ entries: gameLog, finalBoard: readBoard() });
 }
 /*These arrays are all offsets off the original position, i.e if you're on tile 18 and want to move like down or up, you'd add the width or sub the width*/
 const STRAIGHT = [width, -width, 1, -1];   /*So since the board is a grid, we can move up/down by the width and left and right by -1 and 1*/
@@ -327,7 +334,7 @@ function showOptions(): void {
 
 /* Saves what the event did, not how: random results (e.g. bomb squares) are kept as board changes */
 function recordEvent(name: string, boardBefore: string): void {
-    gameLog.push({
+    addToLog({
         type: "event",
         color: playerTurn,
         name,
@@ -348,3 +355,52 @@ gameBoard.addEventListener("dragstart", e => {
         e.stopPropagation();
     }
 }, true);
+
+/* Saved game: restore it on page load (the game is saved after every move and event) */
+
+function restoreSavedGame(): void {
+    const saved = loadGame();
+    if (!saved) return;
+
+    const start = { board: readBoard(), rules: structuredClone(eventRules) };
+    let state;
+    try {
+        state = replay(start, saved.entries);
+    } catch {
+        state = null;
+    }
+    if (!state || state.board !== saved.finalBoard) {
+        console.warn("The saved game could not be replayed, starting a new game instead.");
+        deleteSavedGame();
+        return;
+    }
+
+    writeBoard(state.board);
+    Object.assign(eventRules, state.rules);
+    gameLog.push(...saved.entries);
+
+    // Turn and event timing follow from the number of moves played
+    const movesPlayed = saved.entries.filter(entry => entry.type === "move").length;
+    moveCounter = movesPlayed % 5;
+    if (movesPlayed % 2 === 1) {
+        revertIds();
+        playerTurn = "black";
+        playerDetails.textContent = "black";
+    }
+
+    // The game was closed while the event menu was open
+    const eventPending = movesPlayed > 0 && moveCounter === 0 && gameLog.at(-1)?.type === "move";
+    if (eventPending) {
+        showOptions();
+    } else {
+        checkForWin();
+    }
+}
+
+restoreSavedGame();
+
+document.querySelector<HTMLButtonElement>("#new-game")!.addEventListener("click", () => {
+    if (!confirm("Start a new game? The current game will be lost.")) return;
+    deleteSavedGame();
+    location.reload();
+});
