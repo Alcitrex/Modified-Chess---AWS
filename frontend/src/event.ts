@@ -45,6 +45,15 @@ export function explodeBomb(bombId: number, color: Color): void {
     }
 }
 
+export function clearCenter(color: Color) : string {
+    squares().forEach((sq, i) => {
+        const row = Math.floor(i / 8);
+        if ((row === 3 || row === 4) && sq.firstChild) { /*If theres something there and its at the center*/
+            sq.innerHTML = "";
+        }
+    });
+    return `${color} has decimated the center of the board!`;
+}
 
 export function pawnToRook(color: Color): string {
     isPawnsAsRooks[color] = true;
@@ -52,7 +61,6 @@ export function pawnToRook(color: Color): string {
 }
 
 export function sheerChaos(): string {
-    
     for (let n = 0; n < 10; n++){
         const empty = squares().filter((sq, i) => !sq.firstChild); /*get the empty squares on either side*/
         if (empty.length === 0) break;  /*if we can't place anymore keep exitting*/
@@ -60,12 +68,12 @@ export function sheerChaos(): string {
         const colorDeployed : Color = Math.random() < 0.5? "white" : "black";
         placePiece(spot, Pawn, colorDeployed);
     }
-
     return `The field is littered with units for each side!`;
 }
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
     { name: "Pawn to Rooks", run: pawnToRook},
-    { name: "Sheer Chaos", run: sheerChaos}
+    { name: "Sheer Chaos", run: sheerChaos},
+    { name: "Clear the Center", run: clearCenter}
 ];
