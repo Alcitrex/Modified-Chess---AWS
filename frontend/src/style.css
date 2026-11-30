@@ -1,3 +1,8 @@
+:root {
+    --board-size: 480px;   /* 8 squares x 60px */
+    --label-size: 30px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -21,13 +26,6 @@ h1 {
 p{
     font-size: larger;
     font-weight: bold;
-}
-
-#gameboard {
-    width: 480px;
-    height: 480px;
-    display: flex;
-    flex-wrap: wrap;
 }
 
 .square {
@@ -75,8 +73,8 @@ path {
 
 #gameboard {
     position: relative;   /* anchor for the overlay */
-    width: 480px;
-    height: 480px;
+    width: var(--board-size);
+    height: var(--board-size);
     display: flex;
     flex-wrap: wrap;
     grid-area: board;     /* placed inside .board-frame */
@@ -118,8 +116,8 @@ path {
     grid-template-areas:
         "ranks board"
         ".     files";
-    grid-template-columns: 30px 480px;
-    grid-template-rows: 480px 30px;
+    grid-template-columns: var(--label-size) var(--board-size);
+    grid-template-rows: var(--board-size) var(--label-size);
 }
 
 .board-ranks {
