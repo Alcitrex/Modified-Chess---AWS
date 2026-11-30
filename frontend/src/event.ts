@@ -46,9 +46,10 @@ export function explodeBomb(bombId: number, color: Color): void {
 }
 
 export function clearCenter(color: Color) : string {
+    const enemy: Color = color === "white" ? "black" : "white";
     squares().forEach((sq, i) => {
         const row = Math.floor(i / 8);
-        if ((row === 3 || row === 4) && sq.firstChild) { /*If theres something there and its at the center*/
+        if ((row === 3 || row === 4) && sq?.firstElementChild?.firstElementChild?.classList.contains(enemy)) { /*If theres something there and its at the center*/
             sq.innerHTML = "";
         }
     });
