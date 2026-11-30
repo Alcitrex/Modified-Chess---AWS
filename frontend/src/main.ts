@@ -313,14 +313,27 @@ function showOptions(): void {
         button.onclick = () => {
             // changePlayer() has already flipped the turn by the time a button is clicked,
             // so playerTurn here is the player who is about to move
+            const boardBefore = readBoard();
             infoDisplay.textContent = ev.run(playerTurn);
             hideOptions();
             checkForWin();               // an event might have removed a king
+            recordEvent(ev.name, boardBefore);
         };
     });
 
     gameOptions.classList.add("visible");
     optionsOpen = true;
+}
+
+/* Saves what the event did, not how: random results (e.g. bomb squares) are kept as board changes */
+function recordEvent(name: string, boardBefore: string): void {
+    gameLog.push({
+        type: "event",
+        color: playerTurn,
+        name,
+        changes: compareBoards(boardBefore, readBoard()),
+        rules: structuredClone(eventRules),
+    });
 }
 
 function hideOptions(): void {
