@@ -1,3 +1,8 @@
+:root {
+    --board-size: 480px;   /* 8 squares x 60px */
+    --label-size: 30px;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -21,13 +26,6 @@ h1 {
 p{
     font-size: larger;
     font-weight: bold;
-}
-
-#gameboard {
-    width: 480px;
-    height: 480px;
-    display: flex;
-    flex-wrap: wrap;
 }
 
 .square {
@@ -75,10 +73,11 @@ path {
 
 #gameboard {
     position: relative;   /* anchor for the overlay */
-    width: 480px;
-    height: 480px;
+    width: var(--board-size);
+    height: var(--board-size);
     display: flex;
     flex-wrap: wrap;
+    grid-area: board;     /* placed inside .board-frame */
 }
 
 #game-options {
@@ -107,3 +106,39 @@ path {
 
 .square img.black { outline: 3px solid #282828; border-radius: 50%; }
 .square img.white { outline: 3px solid #fff; border-radius: 50%; }
+
+/* Board coordinates */
+
+/* Rank labels left of the board, file labels below it.
+   "." marks the empty bottom-left corner. */
+.board-frame {
+    display: grid;
+    grid-template-areas:
+        "ranks board"
+        ".     files";
+    grid-template-columns: var(--label-size) var(--board-size);
+    grid-template-rows: var(--board-size) var(--label-size);
+}
+
+.board-ranks {
+    display: flex;
+    flex-direction: column;
+    grid-area: ranks;
+}
+
+.board-files {
+    display: flex;
+    grid-area: files;
+}
+
+.board-label {
+    align-items: center;
+    color: #333;
+    display: flex;
+    flex: 1;
+    font-family: sans-serif;
+    font-size: 18px;
+    font-weight: bold;
+    justify-content: center;
+    user-select: none;
+}

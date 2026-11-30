@@ -9,11 +9,36 @@
 
 <body>
     <h1>Testing</h1>
-    <div id="gameboard">
-        <div id="game-options">
-            <button id="option1">Event 1</button>
-            <button id="option2">Event 2</button>
-            <button id="option3">Event 3</button>
+    <div class="board-frame">
+        <!-- Coordinates are fixed: white is always drawn at the bottom. -->
+        <div class="board-ranks" aria-hidden="true">
+            <span class="board-label">8</span>
+            <span class="board-label">7</span>
+            <span class="board-label">6</span>
+            <span class="board-label">5</span>
+            <span class="board-label">4</span>
+            <span class="board-label">3</span>
+            <span class="board-label">2</span>
+            <span class="board-label">1</span>
+        </div>
+
+        <div id="gameboard">
+            <div id="game-options">
+                <button id="option1">Event 1</button>
+                <button id="option2">Event 2</button>
+                <button id="option3">Event 3</button>
+            </div>
+        </div>
+
+        <div class="board-files" aria-hidden="true">
+            <span class="board-label">a</span>
+            <span class="board-label">b</span>
+            <span class="board-label">c</span>
+            <span class="board-label">d</span>
+            <span class="board-label">e</span>
+            <span class="board-label">f</span>
+            <span class="board-label">g</span>
+            <span class="board-label">h</span>
         </div>
     </div>
 
