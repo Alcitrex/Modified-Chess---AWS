@@ -1,6 +1,8 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
 import { events, eventRules, explodeBomb } from "./event";
+import { compareBoards, readBoard, squareName, squarePosition } from "./record/board";
+import type { Color, LogEntry, PieceType } from "./record/types";
 
 
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
@@ -12,6 +14,8 @@ const width = 8;
 
 let moveCounter = 0;
 let playerTurn: "black" | "white" = "white";
+/* Every move and chosen event so far, in order. This is what gets saved. */
+const gameLog: LogEntry[] = [];
 playerDetails.textContent = "white";
 
 const startPieces: string[] = [
@@ -96,6 +100,15 @@ function dragdrop(e: DragEvent): void {
     const opponentTurn = playerTurn === "white" ? "black" : "white";
     const takenByOpponent = target.firstElementChild?.classList.contains(opponentTurn);
 
+    // Remember the position before anything moves, so the move can be recorded afterwards
+    const move: PendingMove = {
+        boardBefore: readBoard(),
+        fromSquare: draggedElement.parentElement!,
+        toSquare: target.closest(".square")!,
+        color: playerTurn,
+        piece: draggedElement.id as PieceType,
+    };
+
     if (correctTurn) {
         // must check this condition
         if (takenByOpponent && valid) {
@@ -103,6 +116,7 @@ function dragdrop(e: DragEvent): void {
             target.remove();
             checkForWin();
             changePlayer();
+            recordMove(move);
             return;
         }
         if (taken && !takenByOpponent) {
@@ -122,9 +136,30 @@ function dragdrop(e: DragEvent): void {
             }
             checkForWin();
             changePlayer();
+            recordMove(move);
             return;
         }
     }
+}
+
+interface PendingMove {
+    boardBefore: string;
+    fromSquare: Element;
+    toSquare: Element;
+    color: Color;
+    piece: PieceType;
+}
+
+/* Call once the move is finished; the board comparison picks up captures and explosions too */
+function recordMove(move: PendingMove): void {
+    gameLog.push({
+        type: "move",
+        color: move.color,
+        piece: move.piece,
+        from: squareName(squarePosition(move.fromSquare)),
+        to: squareName(squarePosition(move.toSquare)),
+        changes: compareBoards(move.boardBefore, readBoard()),
+    });
 }
 /*These arrays are all offsets off the original position, i.e if you're on tile 18 and want to move like down or up, you'd add the width or sub the width*/
 const STRAIGHT = [width, -width, 1, -1];   /*So since the board is a grid, we can move up/down by the width and left and right by -1 and 1*/
