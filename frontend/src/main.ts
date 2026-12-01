@@ -1,6 +1,10 @@
 import "./style.css";
-import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs, LastPrism} from "./pieces";
-import { events, isPawnsAsRooks, explodeBomb, prismBeam } from "./event";
+import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
+import { events, eventRules, explodeBomb } from "./event";
+import { compareBoards, readBoard, squareName, squarePosition, writeBoard } from "./record/board";
+import { replay } from "./record/replay";
+import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
+import type { Color, LogEntry, PieceType } from "./record/types";
 
 
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
@@ -12,6 +16,8 @@ const width = 8;
 
 let moveCounter = 0;
 let playerTurn: "black" | "white" = "white";
+/* Every move and chosen event so far, in order. This is what gets saved. */
+const gameLog: LogEntry[] = [];
 playerDetails.textContent = "white";
 
 const startPieces: string[] = [
@@ -96,6 +102,15 @@ function dragdrop(e: DragEvent): void {
     const opponentTurn = playerTurn === "white" ? "black" : "white";
     const takenByOpponent = target.firstElementChild?.classList.contains(opponentTurn);
 
+    // Remember the position before anything moves, so the move can be recorded afterwards
+    const move: PendingMove = {
+        boardBefore: readBoard(),
+        fromSquare: draggedElement.parentElement!,
+        toSquare: target.closest(".square")!,
+        color: playerTurn,
+        piece: draggedElement.id as PieceType,
+    };
+
     if (correctTurn) {
         // must check this condition
         if (takenByOpponent && valid) {
@@ -103,6 +118,7 @@ function dragdrop(e: DragEvent): void {
             target.remove();
             checkForWin();
             changePlayer();
+            recordMove(move);
             return;
         }
         if (taken && !takenByOpponent) {
@@ -127,9 +143,35 @@ function dragdrop(e: DragEvent): void {
             }
             checkForWin();
             changePlayer();
+            recordMove(move);
             return;
         }
     }
+}
+
+interface PendingMove {
+    boardBefore: string;
+    fromSquare: Element;
+    toSquare: Element;
+    color: Color;
+    piece: PieceType;
+}
+
+/* Call once the move is finished; the board comparison picks up captures and explosions too */
+function recordMove(move: PendingMove): void {
+    addToLog({
+        type: "move",
+        color: move.color,
+        piece: move.piece,
+        from: squareName(squarePosition(move.fromSquare)),
+        to: squareName(squarePosition(move.toSquare)),
+        changes: compareBoards(move.boardBefore, readBoard()),
+    });
+}
+
+function addToLog(entry: LogEntry): void {
+    gameLog.push(entry);
+    saveGame({ entries: gameLog, finalBoard: readBoard() });
 }
 /*These arrays are all offsets off the original position, i.e if you're on tile 18 and want to move like down or up, you'd add the width or sub the width*/
 const STRAIGHT = [width, -width, 1, -1];   /*So since the board is a grid, we can move up/down by the width and left and right by -1 and 1*/
@@ -156,7 +198,7 @@ function checkIfValid(target: HTMLElement): boolean {
 
     switch (piece) {
         case 'pawn': /*if the pawn to rooks event has been triggered*/
-            if(isPawnsAsRooks[playerTurn]){ 
+            if(eventRules.pawnsAsRooks[playerTurn]){
                 return checkDirections(startId, targetId, STRAIGHT);
             }
             const starterRow = [8, 9, 10, 11, 12, 13, 14, 15];
@@ -284,14 +326,27 @@ function showOptions(): void {
         button.onclick = () => {
             // changePlayer() has already flipped the turn by the time a button is clicked,
             // so playerTurn here is the player who is about to move
+            const boardBefore = readBoard();
             infoDisplay.textContent = ev.run(playerTurn);
             hideOptions();
             checkForWin();               // an event might have removed a king
+            recordEvent(ev.name, boardBefore);
         };
     });
 
     gameOptions.classList.add("visible");
     optionsOpen = true;
+}
+
+/* Saves what the event did, not how: random results (e.g. bomb squares) are kept as board changes */
+function recordEvent(name: string, boardBefore: string): void {
+    addToLog({
+        type: "event",
+        color: playerTurn,
+        name,
+        changes: compareBoards(boardBefore, readBoard()),
+        rules: structuredClone(eventRules),
+    });
 }
 
 function hideOptions(): void {
@@ -306,3 +361,52 @@ gameBoard.addEventListener("dragstart", e => {
         e.stopPropagation();
     }
 }, true);
+
+/* Saved game: restore it on page load (the game is saved after every move and event) */
+
+function restoreSavedGame(): void {
+    const saved = loadGame();
+    if (!saved) return;
+
+    const start = { board: readBoard(), rules: structuredClone(eventRules) };
+    let state;
+    try {
+        state = replay(start, saved.entries);
+    } catch {
+        state = null;
+    }
+    if (!state || state.board !== saved.finalBoard) {
+        console.warn("The saved game could not be replayed, starting a new game instead.");
+        deleteSavedGame();
+        return;
+    }
+
+    writeBoard(state.board);
+    Object.assign(eventRules, state.rules);
+    gameLog.push(...saved.entries);
+
+    // Turn and event timing follow from the number of moves played
+    const movesPlayed = saved.entries.filter(entry => entry.type === "move").length;
+    moveCounter = movesPlayed % 5;
+    if (movesPlayed % 2 === 1) {
+        revertIds();
+        playerTurn = "black";
+        playerDetails.textContent = "black";
+    }
+
+    // The game was closed while the event menu was open
+    const eventPending = movesPlayed > 0 && moveCounter === 0 && gameLog.at(-1)?.type === "move";
+    if (eventPending) {
+        showOptions();
+    } else {
+        checkForWin();
+    }
+}
+
+restoreSavedGame();
+
+document.querySelector<HTMLButtonElement>("#new-game")!.addEventListener("click", () => {
+    if (!confirm("Start a new game? The current game will be lost.")) return;
+    deleteSavedGame();
+    location.reload();
+});

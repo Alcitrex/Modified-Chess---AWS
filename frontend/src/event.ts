@@ -2,8 +2,15 @@ import { Pawn, Bombs, Queen, Rook, Bishop, Monkey, Knight, King, LastPrism } fro
 
 type Color = "black" | "white";
 
-/*This sets the condition if the person's pawns should act as rooks or not */
-export const isPawnsAsRooks: Record<Color, boolean> = { white: false, black: false };
+/*
+ * Lasting rules that events can turn on, per player.
+ * Keep every such rule in here: this object is saved with the game and restored on reload.
+ * Events that only add or remove pieces need nothing here; board changes are saved automatically.
+ */
+export const eventRules = {
+    pawnsAsRooks: { white: false, black: false } as Record<Color, boolean>,
+};
+export type EventRules = typeof eventRules;
 const bomb_explosion_points = [8, -8, 1, -1, 9, 7, -7, -9];
 /*Gets all squares currently on the board*/
 
@@ -129,7 +136,7 @@ export function clearCenter(color: Color) : string {
 }
 
 export function pawnToRook(color: Color): string {
-    isPawnsAsRooks[color] = true;
+    eventRules.pawnsAsRooks[color] = true;
     return `Pawns now act as rooks for ${color}!`;
 }
 
