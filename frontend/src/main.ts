@@ -136,6 +136,11 @@ function dragdrop(e: DragEvent): void {
                 const bombId = Number(draggedElement.parentElement!.getAttribute("square-id"));
                 explodeBomb(bombId, playerTurn);
             }
+            if (draggedElement?.id === 'lastprism') {
+                const prismId = Number(draggedElement.parentElement!.getAttribute("square-id"));
+                const startId = Number(startPositionId);
+                prismBeam(startId, prismId, playerTurn);
+            }
             checkForWin();
             changePlayer();
             recordMove(move);
@@ -221,6 +226,7 @@ function checkIfValid(target: HTMLElement): boolean {
 
         case 'bishop':
             return checkDirections(startId, targetId, DIAGONAL);
+        case 'lastprism': /* fall through to rook movement*/
         case 'rook':
             return checkDirections(startId, targetId, STRAIGHT);
         case 'queen':
