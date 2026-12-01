@@ -1,6 +1,6 @@
 import "./style.css";
-import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
-import { events, isPawnsAsRooks, explodeBomb } from "./event";
+import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs, LastPrism} from "./pieces";
+import { events, isPawnsAsRooks, explodeBomb, prismBeam } from "./event";
 
 
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
@@ -120,6 +120,11 @@ function dragdrop(e: DragEvent): void {
                 const bombId = Number(draggedElement.parentElement!.getAttribute("square-id"));
                 explodeBomb(bombId, playerTurn);
             }
+            if (draggedElement?.id === 'lastprism') {
+                const prismId = Number(draggedElement.parentElement!.getAttribute("square-id"));
+                const startId = Number(startPositionId);
+                prismBeam(startId, prismId, playerTurn);
+            }
             checkForWin();
             changePlayer();
             return;
@@ -179,6 +184,7 @@ function checkIfValid(target: HTMLElement): boolean {
 
         case 'bishop':
             return checkDirections(startId, targetId, DIAGONAL);
+        case 'lastprism': /* fall through to rook movement*/
         case 'rook':
             return checkDirections(startId, targetId, STRAIGHT);
         case 'queen':
