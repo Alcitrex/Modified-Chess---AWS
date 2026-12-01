@@ -1,4 +1,4 @@
-import { Pawn, Bombs, Queen, Rook, Bishop, Monkey } from "./pieces";
+import { Pawn, Bombs, Queen, Rook, Bishop, Monkey, Knight, King, LastPrism } from "./pieces";
 
 type Color = "black" | "white";
 
@@ -24,6 +24,37 @@ function onOwnSide(domIndex: number, color: Color): boolean {
     return color === "white" ? domIndex >= 32 : domIndex < 32;
 }
 
+function findLetter(column: number): string {
+    let letter = "a"
+    switch (column) {
+    case 0:
+        letter = "a";
+        break;
+    case 1:
+        letter = "b";
+        break;
+    case 2:
+        letter = "c";
+        break;
+    case 3:
+        letter = "d";
+        break;
+    case 4:
+        letter = "e";
+        break;
+    case 5:
+        letter = "f";
+        break;
+    case 6:
+        letter = "g";
+        break;
+    default:
+        letter = "h"
+        break;
+    }
+    return letter;
+};
+
 /*this function and the next deploys a bomb, then after the bomb moves, it explodes in a 3x3 radius*/
 export function bombDeployed(color: Color): string {
     /*Checks all the squares that are empty on your side of the board*/
@@ -42,6 +73,47 @@ export function explodeBomb(bombId: number, color: Color): void {
         if (square?.firstElementChild?.firstElementChild?.classList.contains(enemy)) {
             square.innerHTML = "";
         }
+    }
+}
+
+export function prismBeam(startId: number, prismId: number, prismColor: Color): void {
+    const enemy: Color = prismColor === "white" ? "black" : "white";
+    const board = squares();
+    let isHorizontal = false;
+    let step = 0;
+    // Have to check if the movement was horizontal or vertical
+    const startRow = Math.floor(startId / 8);
+    const targetRow = Math.floor(prismId / 8);
+    if (startRow === targetRow && prismId != startId) {
+        isHorizontal = true;
+        step = prismId > startId ? 1 : -1;
+    }
+    else if ((prismId - startId) % 8 === 0 && prismId != startId) {
+        step = prismId > startId ? 8 : -8;
+    } 
+    else {
+        return;
+    }
+    // Found fix, set up a new map for correctly labelled indices.
+    const squareById = new Map<number, HTMLElement>();
+    for (const sq of board) {
+        const id = Number(sq.getAttribute("square-id"));
+        if (!Number.isNaN(id)) {
+            squareById.set(id, sq);
+        }
+    }
+    let current = prismId + step;
+    while (current >= 0 && current < board.length) {
+        // Stop before hitting the next row if horizontal movement
+        if (isHorizontal && Math.floor(current / 8) !== targetRow) {
+            break;
+        }
+        // Set the board to step from the square behind (depending on direction) the current movement.
+        const beamSq = squareById.get(current);
+        if (beamSq?.firstElementChild?.firstElementChild?.classList.contains(enemy)) {
+            beamSq.innerHTML = "";
+        }
+        current += step;
     }
 }
 
@@ -80,6 +152,74 @@ export function returnToMonkey(color: Color): string {
     });
     return `${color} pawns are now monkeys`;
 }
+
+export function swapPieces(): string {
+    // Find two random indices that are different from each other.
+    const full = squares().filter((sq) => sq.firstElementChild !== null);
+    const index0 = Math.floor(Math.random() * full.length);
+    let index1 = Math.floor(Math.random() * full.length);
+    // Keep randomizing until you find two different pieces.
+    while (index1 === index0) {
+        index1 = Math.floor(Math.random() * full.length)
+    }
+    const pieceA = full[index1];
+    const pieceB = full[index0];
+    const board = squares()
+    const boardIndexA = board.indexOf(pieceA)
+    const boardIndexB = board.indexOf(pieceB)
+    // Find the columns and rows of the pieces for return statement
+    const rowA = 8 - Math.floor((boardIndexA) / 8);
+    const rowB = 8 - Math.floor((boardIndexB) / 8);
+    const letterA = findLetter(boardIndexA % 8);
+    const letterB = findLetter(boardIndexB % 8);
+    // Transfer the pieces on the image board.
+    const pieceImgA = pieceA.firstElementChild as HTMLElement | null;
+    const pieceImgB = pieceB.firstElementChild as HTMLElement | null;
+    if (pieceImgA && pieceImgB) {
+        pieceA.appendChild(pieceImgB);
+        pieceB.appendChild(pieceImgA);
+    }
+    return 'Swapped piece at ' + letterA + rowA + " with piece at " + letterB + rowB; 
+}
+
+// Promote a pawn can make pawns switch to a different color. This is intended.
+export function promoteAPawn(): string {
+    // grab all squares that are pawns.
+    const pawnSquares = squares().filter((sq) => sq.firstElementChild?.id === "pawn");
+    const randomIndex = Math.floor(Math.random() * pawnSquares.length);
+    const targetSquare = pawnSquares[randomIndex];
+    // Soon: Promotions are being limited to base chess ranks, 
+    // no king upgrades, don't want to confuse winning logic.
+    const promotions = ["knight", "rook", "bishop", "queen"];
+    const color: Color = Math.random() < 0.5? "white" : "black";
+    switch (promotions[Math.floor(Math.random() * promotions.length)]) {
+        case "knight":
+            placePiece(targetSquare, Knight, color);
+            break;
+        case "rook":
+            placePiece(targetSquare, Rook, color);
+            break;
+        case "bishop":
+            placePiece(targetSquare, Bishop, color);
+            break;
+        default:
+            placePiece(targetSquare, Queen, color);
+            break;
+    }
+    // find the index for return statement.
+    const boardIndex = squares().indexOf(pawnSquares[randomIndex]);
+    const row = 8 - Math.floor(boardIndex / 8), col = boardIndex % 8;
+    return "promoted a pawn at " + findLetter(col) + row;
+}
+
+export function TheLastPrism(): string {
+    const emptySquares = squares().filter((sq) => !sq.firstChild)
+    const spot = emptySquares[Math.floor(Math.random() * emptySquares.length)];
+    const color: Color = Math.random() < 0.5? "white" : "black";
+    placePiece(spot, LastPrism, color);
+    return "The \"LAST PRISM\" has been bestowed upon " + color; 
+}
+
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
@@ -87,4 +227,7 @@ export const events = [
     { name: "Sheer Chaos", run: sheerChaos},
     { name: "Clear the Center", run: clearCenter},
     { name: "mmmm Monkey", run: returnToMonkey},
+    { name: "Swap A Piece", run: swapPieces},
+    { name: "Promote A Pawn", run: promoteAPawn},
+    { name: "THE LAST PRISM", run: TheLastPrism},
 ];
