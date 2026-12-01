@@ -7,6 +7,7 @@ import knightSvg from "./assets/pieces/knight.svg?raw";
 import rookSvg from "./assets/pieces/rook.svg?raw";
 import pawnSvg from "./assets/pieces/pawn.svg?raw";
 import cBombs from "./assets/pieces/67cactusbombs.png";
+import monkey from "./assets/pieces/monkey.png";
 
 const piece = (id: string, svg: string): string =>
   `<div class="piece" id="${id}">${svg.trim()}</div>`;
@@ -18,3 +19,4 @@ export const Knight = piece("knight", knightSvg);
 export const Rook = piece("rook", rookSvg);
 export const Pawn = piece("pawn", pawnSvg);
 export const Bombs = `<div class="piece" id="bombs"><img src="${cBombs}" alt="bombs"></div>`;
+export const Monkey = `<div class="monkey" id="bombs"><img src="${monkey}" alt="monkey"></div>`;

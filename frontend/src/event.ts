@@ -1,4 +1,4 @@
-import { Pawn, Bombs, Queen, Rook, Bishop } from "./pieces";
+import { Pawn, Bombs, Queen, Rook, Bishop, Monkey } from "./pieces";
 
 type Color = "black" | "white";
 
@@ -71,10 +71,20 @@ export function sheerChaos(): string {
     }
     return `The field is littered with units for each side!`;
 }
+
+export function returnToMonkey(color: Color): string {
+    squares().forEach(sq => {
+        if (sq.firstElementChild?.id === "pawn" && sq.firstElementChild.firstElementChild?.classList.contains(color)){
+            placePiece(sq, Monkey, color);  
+        }    /*If player color, turn pawn into monkey of same color*/
+    });
+    return `${color} pawns are now monkeys`;
+}
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
     { name: "Pawn to Rooks", run: pawnToRook},
     { name: "Sheer Chaos", run: sheerChaos},
-    { name: "Clear the Center", run: clearCenter}
+    { name: "Clear the Center", run: clearCenter},
+    { name: "mmmm Monkey", run: returnToMonkey},
 ];
