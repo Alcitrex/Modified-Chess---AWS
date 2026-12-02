@@ -298,6 +298,7 @@ function checkIfValid(target: HTMLElement): boolean {
             return checkDirections(startId, targetId, STRAIGHT);
         case 'queen':
            return checkDirections(startId, targetId, EIGHT_DIRECTIONS);
+        case 'monkey': /*fall through to king movement*/
         case 'bombs': /*fall through to king movement*/
         case 'king':
             if (

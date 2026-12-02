@@ -1,7 +1,7 @@
 import type { EventRules } from "../event";
 
 export type Color = "white" | "black";
-export type PieceType = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn" | "bombs" | "lastprism";
+export type PieceType = "king" | "queen" | "rook" | "bishop" | "knight" | "pawn" | "bombs" | "lastprism" | "monkey";
 
 /** A square name such as "e2". "a8" is the top-left square, "h1" the bottom-right. */
 export type Square = string;
