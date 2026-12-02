@@ -191,6 +191,30 @@ function checkDirections(startId: number, targetId: number, directions: number[]
     }
     return false;                                     // no direction worked
 }
+/*
+ * Pawn rules. Square ids are flipped every turn, so the player moving always has their
+ * pawns starting on ids 8-15 and moving towards higher ids (+width = one row forward).
+ */
+function checkPawnMove(startId: number, targetId: number): boolean {
+    const oneForward = startId + width;
+    const twoForward = startId + width * 2;
+    const column = startId % width;                          // 0 = first column, 7 = last
+    const onStartRow = Math.floor(startId / width) === 1;   // pawns start on the second row
+
+    // Forward moves need empty squares: pawns can't capture straight ahead
+    if (targetId === oneForward) return !occupied(oneForward);
+    if (targetId === twoForward) return onStartRow && !occupied(oneForward) && !occupied(twoForward);
+
+    // Diagonal = one row forward and one column to either side.
+    // The column checks stop a pawn on the edge of the board wrapping round to the other side.
+    const diagonalLeft = column > 0 && targetId === oneForward - 1;
+    const diagonalRight = column < width - 1 && targetId === oneForward + 1;
+    if (!diagonalLeft && !diagonalRight) return false;
+
+    // Diagonal moves are only allowed when capturing a piece
+    return occupied(targetId);
+}
+
 function checkIfValid(target: HTMLElement): boolean {
     const targetId = Number(target.getAttribute('square-id')) || Number(target.parentElement?.getAttribute('square-id'));
     const startId = Number(startPositionId);
@@ -198,18 +222,12 @@ function checkIfValid(target: HTMLElement): boolean {
     console.log(startId, targetId, piece)
 
     switch (piece) {
-        case 'pawn': /*if the pawn to rooks event has been triggered*/
-            if(eventRules.pawnsAsRooks[playerTurn]){
+        case 'pawn':
+            // The "pawns to rooks" event lets this player's pawns move like rooks
+            if (eventRules.pawnsAsRooks[playerTurn]) {
                 return checkDirections(startId, targetId, STRAIGHT);
             }
-            const starterRow = [8, 9, 10, 11, 12, 13, 14, 15];
-            if (starterRow.includes(startId) && startId + width * 2 === targetId ||
-                startId + width === targetId ||
-                startId + width - 1 === targetId && occupied(startId + width - 1) ||
-                startId + width + 1 === targetId && occupied(startId + width + 1)) {
-                return true;
-            }
-            break;
+            return checkPawnMove(startId, targetId);
         case 'knight':
             if (
                 startId + width * 2 + 1 === targetId ||
