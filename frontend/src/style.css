@@ -142,3 +142,59 @@ path {
     justify-content: center;
     user-select: none;
 }
+
+/* Login screen and account bar (shown only when Cognito is configured) */
+#auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+}
+
+#auth-overlay[hidden],
+#account-bar[hidden] {
+    display: none;
+}
+
+#auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 280px;
+}
+
+#auth-form input {
+    padding: 8px 10px;
+    font-size: 1rem;
+}
+
+#auth-form .auth-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+#auth-form button {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+#auth-error {
+    min-height: 1.2em;
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: #b00020;
+}
+
+#account-bar {
+    position: fixed;
+    top: 10px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

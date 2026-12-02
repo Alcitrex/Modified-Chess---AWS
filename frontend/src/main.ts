@@ -1,9 +1,10 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
-import { events, eventRules, explodeBomb } from "./event";
+import { events, eventRules, explodeBomb, prismBeam } from "./event";
 import { compareBoards, readBoard, squareName, squarePosition, writeBoard } from "./record/board";
 import { replay } from "./record/replay";
 import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
+import { requireLogin } from "./login";
 import type { Color, LogEntry, PieceType } from "./record/types";
 
 
@@ -364,8 +365,8 @@ gameBoard.addEventListener("dragstart", e => {
 
 /* Saved game: restore it on page load (the game is saved after every move and event) */
 
-function restoreSavedGame(): void {
-    const saved = loadGame();
+async function restoreSavedGame(): Promise<void> {
+    const saved = await loadGame();
     if (!saved) return;
 
     const start = { board: readBoard(), rules: structuredClone(eventRules) };
@@ -377,7 +378,7 @@ function restoreSavedGame(): void {
     }
     if (!state || state.board !== saved.finalBoard) {
         console.warn("The saved game could not be replayed, starting a new game instead.");
-        deleteSavedGame();
+        await deleteSavedGame();
         return;
     }
 
@@ -403,10 +404,11 @@ function restoreSavedGame(): void {
     }
 }
 
-restoreSavedGame();
+/* With Cognito configured, the player signs in first and the game loads from their account */
+void requireLogin().then(restoreSavedGame);
 
-document.querySelector<HTMLButtonElement>("#new-game")!.addEventListener("click", () => {
+document.querySelector<HTMLButtonElement>("#new-game")!.addEventListener("click", async () => {
     if (!confirm("Start a new game? The current game will be lost.")) return;
-    deleteSavedGame();
+    await deleteSavedGame();
     location.reload();
 });

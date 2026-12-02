@@ -40,7 +40,8 @@ npm run dev        # http://localhost:5173
 
 - `npm run build` typechecks (`tsc`) and writes `dist/`.
 - `npm run preview` serves the production build.
-- The game itself runs client-side and needs no backend yet.
+- Without the `VITE_*` settings below the game runs with no login and saves to `localStorage`.
+- With them, players sign in (or create an account) with a username and password, and the game saves to their account through the API.
 
 To point the dev server at a deployed backend, create `frontend/.env.local` (gitignored) with the stack outputs:
 
@@ -52,6 +53,12 @@ VITE_USER_POOL_CLIENT_ID=...
 
 These values are public identifiers, not secrets: they end up in the browser bundle by design.
 Access is enforced server-side by the Cognito JWT authorizer. Never put real secrets in a `VITE_*` variable.
+
+## Auth
+
+- Cognito user pool, username + password only. No email, so a pre-sign-up Lambda (`backend/lambda/pre_sign_up.py`) auto-confirms new accounts, and password recovery is off: a forgotten password means a lost account.
+- Passwords need 8+ characters with a lowercase letter and a number (`password_policy` in `chess_stack.py`). Usernames are case-insensitive.
+- The frontend (`src/auth.ts`, `src/login.ts`) calls Cognito directly with `USER_PASSWORD_AUTH` over HTTPS, so there is no auth library. Tokens live in `localStorage`; saves send the ID token to `/game`.
 
 ## Backend: work on it
 
