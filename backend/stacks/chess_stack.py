@@ -63,7 +63,7 @@ class ChessStack(Stack):
         )
         user_pool = cognito.UserPool(
             self,
-            "UserPool",
+            "UserPoolV2",
             self_sign_up_enabled=True,
             sign_in_aliases=cognito.SignInAliases(username=True),
             sign_in_case_sensitive=False,  # "Bob" and "bob" are the same account
