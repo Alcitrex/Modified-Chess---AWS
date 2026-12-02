@@ -50,6 +50,24 @@
 
     <button id="new-game" type="button">New game</button>
 
+    <div id="auth-overlay" hidden>
+        <form id="auth-form" autocomplete="on">
+            <h2>Sign in to play</h2>
+            <input id="auth-username" type="text" placeholder="Username" autocomplete="username" required minlength="3" maxlength="32">
+            <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" required minlength="8">
+            <p id="auth-error" role="alert"></p>
+            <div class="auth-buttons">
+                <button id="auth-signin" type="submit">Sign in</button>
+                <button id="auth-signup" type="button">Create account</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="account-bar" hidden>
+        <span id="account-name"></span>
+        <button id="sign-out" type="button">Sign out</button>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
