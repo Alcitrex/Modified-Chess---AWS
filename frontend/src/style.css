@@ -98,6 +98,27 @@ path {
     display: flex;
 }
 
+/* Pawn promotion menu, centred over the board like the event menu */
+.promotion-menu {
+    background: rgba(40, 40, 40, 0.95);
+    border-radius: 10px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    left: 50%;
+    padding: 20px;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+}
+
+/* Without this, display: flex above would override the hidden attribute */
+.promotion-menu[hidden] {
+    display: none;
+}
+
 .square img {
     width: 40px;
     height: 40px;

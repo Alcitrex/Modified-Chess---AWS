@@ -81,12 +81,21 @@ export function readBoard(): string {
 export function writeBoard(board: string): void {
     squareElements().forEach((square, i) => {
         const found = fromLetter(board[i]);
-        square.innerHTML = found ? PIECE_HTML[found.piece] : "";
-        if (!found) return;
-        const piece = square.firstElementChild as HTMLElement;
-        piece.setAttribute("draggable", "true");
-        piece.firstElementChild?.classList.add(found.color);
+        if (found) {
+            placePiece(square, found.piece, found.color);
+        } else {
+            square.innerHTML = "";
+        }
     });
+}
+
+/** Puts one piece on a square element, replacing whatever was there. */
+export function placePiece(square: Element, piece: PieceType, color: Color): void {
+    square.innerHTML = PIECE_HTML[piece];
+    const element = square.firstElementChild as HTMLElement;
+    element.setAttribute("draggable", "true");
+    // The colour class goes on the piece's <svg>, which is what the CSS fills
+    element.firstElementChild?.classList.add(color);
 }
 
 /** Lists the pieces that disappeared and appeared between two boards. */

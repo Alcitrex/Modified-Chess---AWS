@@ -28,6 +28,15 @@
                 <button id="option2">Event 2</button>
                 <button id="option3">Event 3</button>
             </div>
+
+            <!-- Shown when a pawn reaches the last row. data-piece is the piece the pawn becomes. -->
+            <div class="promotion-menu" id="promotion-menu" hidden>
+                <p>Promote pawn to:</p>
+                <button type="button" data-piece="queen">Queen</button>
+                <button type="button" data-piece="rook">Rook</button>
+                <button type="button" data-piece="bishop">Bishop</button>
+                <button type="button" data-piece="knight">Knight</button>
+            </div>
         </div>
 
         <div class="board-files" aria-hidden="true">

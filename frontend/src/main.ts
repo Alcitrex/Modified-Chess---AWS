@@ -1,7 +1,7 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
 import { events, eventRules, explodeBomb, prismBeam } from "./event";
-import { compareBoards, readBoard, squareIndex, squareName, squarePosition, writeBoard } from "./record/board";
+import { compareBoards, placePiece, readBoard, squareIndex, squareName, squarePosition, writeBoard } from "./record/board";
 import { replay } from "./record/replay";
 import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
 import { requireLogin } from "./login";
@@ -117,9 +117,7 @@ function dragdrop(e: DragEvent): void {
         if (takenByOpponent && valid) {
             target.parentElement!.append(draggedElement);
             target.remove();
-            checkForWin();
-            changePlayer();
-            recordMove(move);
+            finishMove(move);
             return;
         }
         if (taken && !takenByOpponent) {
@@ -148,12 +146,27 @@ function dragdrop(e: DragEvent): void {
                 const startId = Number(startPositionId);
                 prismBeam(startId, prismId, playerTurn);
             }
-            checkForWin();
-            changePlayer();
-            recordMove(move);
+            finishMove(move);
             return;
         }
     }
+}
+
+/* Runs once a piece has landed. A pawn on the last row waits for a promotion choice first. */
+function finishMove(move: PendingMove): void {
+    const landedId = Number(move.toSquare.getAttribute("square-id"));
+    // The moving player's last row is always ids 56-63 (ids flip each turn)
+    if (move.piece === "pawn" && landedId >= width * (width - 1)) {
+        openPromotionMenu(move);
+        return; // endTurn() runs when a piece is picked
+    }
+    endTurn(move);
+}
+
+function endTurn(move: PendingMove): void {
+    checkForWin();
+    changePlayer();
+    recordMove(move);
 }
 
 interface PendingMove {
@@ -408,9 +421,34 @@ function hideOptions(): void {
     gameOptions.classList.remove("visible");
 }
 
+/* Pawn promotion */
+
+const promotionMenu = document.querySelector<HTMLElement>("#promotion-menu")!;
+/* The pawn move waiting for a piece to be picked; null while the menu is closed */
+let promotionMove: PendingMove | null = null;
+
+function openPromotionMenu(move: PendingMove): void {
+    promotionMove = move;
+    promotionMenu.hidden = false;
+}
+
+// One listener for every button: each button's data-piece attribute names the piece it makes
+promotionMenu.addEventListener("click", e => {
+    const button = (e.target as Element).closest<HTMLButtonElement>("button");
+    if (!button || !promotionMove) return;
+
+    const move = promotionMove;
+    promotionMove = null;
+    promotionMenu.hidden = true;
+
+    // Swap the pawn for the chosen piece, in the same colour
+    placePiece(move.toSquare, button.dataset.piece as PieceType, move.color);
+    endTurn(move);
+});
+
 /*Basically, this is like, if the selection menu is open, then you can't move any of your pieces*/
 gameBoard.addEventListener("dragstart", e => {
-    if (optionsOpen) {
+    if (optionsOpen || promotionMove) {
         e.preventDefault();
         e.stopPropagation();
     }
