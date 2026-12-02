@@ -20,5 +20,5 @@ export const Knight = piece("knight", knightSvg);
 export const Rook = piece("rook", rookSvg);
 export const Pawn = piece("pawn", pawnSvg);
 export const Bombs = `<div class="piece" id="bombs"><img src="${cBombs}" alt="bombs"></div>`;
-export const Monkey = `<div class="monkey" id="bombs"><img src="${monkey}" alt="monkey"></div>`;
+export const Monkey = `<div class="piece" id="monkey"><img src="${monkey}" alt="monkey"></div>`;
 export const LastPrism = `<div class="lastprism" id="lastprism"><img src="${TheLastPrism}" alt="TheLastPrism"></div>`
