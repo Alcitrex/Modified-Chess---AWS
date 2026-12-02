@@ -50,19 +50,41 @@ class ChessStack(Stack):
         )
         site_origin = f"https://{distribution.distribution_domain_name}"
 
-        # Auth: Cognito user pool. Login page comes later; API already requires its JWTs.
+        # Auth: Cognito user pool. Players sign up and sign in with just a username and
+        # password. There is no email, so a pre-sign-up Lambda auto-confirms new accounts
+        # and password recovery is off (a forgotten password means a lost account).
+        pre_sign_up_fn = _lambda.Function(
+            self,
+            "PreSignUpHandler",
+            runtime=_lambda.Runtime.PYTHON_3_12,
+            handler="pre_sign_up.lambda_handler",
+            code=_lambda.Code.from_asset("lambda"),
+            timeout=Duration.seconds(5),
+        )
         user_pool = cognito.UserPool(
             self,
             "UserPool",
             self_sign_up_enabled=True,
-            sign_in_aliases=cognito.SignInAliases(email=True),
-            auto_verify=cognito.AutoVerifiedAttrs(email=True),
+            sign_in_aliases=cognito.SignInAliases(username=True),
+            sign_in_case_sensitive=False,  # "Bob" and "bob" are the same account
+            account_recovery=cognito.AccountRecovery.NONE,
+            password_policy=cognito.PasswordPolicy(
+                min_length=8,
+                require_lowercase=True,
+                require_digits=True,
+                require_uppercase=False,
+                require_symbols=False,
+            ),
+            lambda_triggers=cognito.UserPoolTriggers(pre_sign_up=pre_sign_up_fn),
             removal_policy=RemovalPolicy.RETAIN,
         )
         user_pool_client = user_pool.add_client(
             "WebClient",
             generate_secret=False,  # browser client
-            auth_flows=cognito.AuthFlow(user_srp=True),
+            # The frontend signs in with USER_PASSWORD_AUTH (plain fetch, no auth library).
+            # SRP stays enabled so it can switch to amazon-cognito-identity-js later.
+            auth_flows=cognito.AuthFlow(user_srp=True, user_password=True),
+            prevent_user_existence_errors=True,
         )
 
         # One item per user: pk = Cognito sub, holds serialized game state.
