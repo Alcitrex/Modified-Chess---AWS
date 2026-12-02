@@ -4,7 +4,7 @@
  * "." is an empty square. Letters are pieces: uppercase for white, lowercase for black.
  * A new piece type needs a letter in LETTERS and its markup in PIECE_HTML.
  */
-import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs } from "../pieces";
+import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs, LastPrism } from "../pieces";
 import type { BoardChanges, Color, PieceType, PlacedPiece, Square } from "./types";
 
 const EMPTY = ".";
@@ -17,6 +17,7 @@ const LETTERS: Record<PieceType, string> = {
     knight: "n",
     pawn: "p",
     bombs: "x",
+    lastprism: "l",
 };
 
 const PIECE_HTML: Record<PieceType, string> = {
@@ -27,6 +28,7 @@ const PIECE_HTML: Record<PieceType, string> = {
     knight: Knight,
     pawn: Pawn,
     bombs: Bombs,
+    lastprism: LastPrism,
 };
 
 function squareElements(): HTMLElement[] {

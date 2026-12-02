@@ -193,6 +193,8 @@ export function swapPieces(): string {
 export function promoteAPawn(): string {
     // grab all squares that are pawns.
     const pawnSquares = squares().filter((sq) => sq.firstElementChild?.id === "pawn");
+    if (pawnSquares.length <= 0)
+        return "<insert shock emoji> ain't no pawns to promote dawg!"
     const randomIndex = Math.floor(Math.random() * pawnSquares.length);
     const targetSquare = pawnSquares[randomIndex];
     // Soon: Promotions are being limited to base chess ranks, 
@@ -227,6 +229,39 @@ export function TheLastPrism(): string {
     return "The \"LAST PRISM\" has been bestowed upon " + color; 
 }
 
+export function Knighting(): string {
+    for (let num = 0; num < 10; num++) {
+        const emptySquares = squares().filter((sq) => !sq.firstChild)
+        if (emptySquares.length <= 0)
+            break;
+        const spot = emptySquares[Math.floor(Math.random() * emptySquares.length)];
+        let color: Color = "white";
+        if (num >= 5)
+            color = "black";
+        placePiece(spot, Knight, color);
+    }
+    return "The Knights Rush To the field!";
+}
+
+export function TacticalNuke(): string {
+    const board = squares();
+    if (board.length <= 0)
+        return "Ain't no squares on this one!";
+    const spot = board[Math.floor(Math.random() * board.length)];
+    const centerRow = Math.floor(board.indexOf(spot) / 8);
+    const centerCol = Math.floor(board.indexOf(spot) % 8);
+    const radius = 1;
+    for (let sq = 0; sq < board.length; sq++) {
+        const row = Math.floor(sq / 8);
+        const col = Math.floor(sq % 8);
+        const Dist = Math.max(Math.abs(row - centerRow), Math.abs(col - centerCol));
+        if (Dist <= radius) {
+            board[sq].innerHTML = "";
+        }
+    }
+    return "Tactical Nuke Incoming on " + findLetter(centerCol) + centerRow;
+}
+
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
@@ -237,4 +272,6 @@ export const events = [
     { name: "Swap A Piece", run: swapPieces},
     { name: "Promote A Pawn", run: promoteAPawn},
     { name: "THE LAST PRISM", run: TheLastPrism},
+    { name: "Knighting", run: Knighting},
+    { name: "Tactical Nuke", run: TacticalNuke},
 ];
