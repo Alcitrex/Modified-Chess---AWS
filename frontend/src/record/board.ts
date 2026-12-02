@@ -42,7 +42,8 @@ export function squareName(index: number): Square {
     return file + rank;
 }
 
-function squareIndex(square: Square): number {
+/** Position on the page of a square name, the reverse of squareName ("a8" = 0, "h1" = 63). */
+export function squareIndex(square: Square): number {
     const file = "abcdefgh".indexOf(square[0]);
     const rank = Number(square[1]);
     return (8 - rank) * 8 + file;

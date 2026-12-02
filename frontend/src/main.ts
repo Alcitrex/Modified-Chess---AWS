@@ -1,7 +1,7 @@
 import "./style.css";
 import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
 import { events, eventRules, explodeBomb, prismBeam } from "./event";
-import { compareBoards, readBoard, squareName, squarePosition, writeBoard } from "./record/board";
+import { compareBoards, readBoard, squareIndex, squareName, squarePosition, writeBoard } from "./record/board";
 import { replay } from "./record/replay";
 import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
 import { requireLogin } from "./login";
@@ -130,7 +130,13 @@ function dragdrop(e: DragEvent): void {
             return;
         }
         if (valid) {
+            // En passant lands on an empty square, so the captured pawn has to be removed separately.
+            // Checked before moving, while the game log still shows the opponent's two-square step.
+            const enPassantVictim = isEnPassant(Number(move.toSquare.getAttribute("square-id")))
+                ? enPassantPawn()
+                : null;
             target.append(draggedElement);
+            enPassantVictim?.remove();
             /*the units we add can have abilities so we can check for them here*/
             const unitDraggedName = draggedElement?.id;
             if (draggedElement?.id === 'bombs') {
@@ -211,8 +217,37 @@ function checkPawnMove(startId: number, targetId: number): boolean {
     const diagonalRight = column < width - 1 && targetId === oneForward + 1;
     if (!diagonalLeft && !diagonalRight) return false;
 
-    // Diagonal moves are only allowed when capturing a piece
-    return occupied(targetId);
+    // Diagonal moves must capture: a piece on the target square, or a pawn en passant
+    return occupied(targetId) || isEnPassant(targetId);
+}
+
+/*
+ * En passant: if the opponent's last move was a pawn stepping two squares forward,
+ * our pawn may capture it as if it had only stepped one. Returns that pawn, or null.
+ * Worked out from the game log, so it still works after the page is reloaded.
+ */
+function enPassantPawn(): HTMLElement | null {
+    const lastMove = gameLog.filter(entry => entry.type === "move").at(-1);
+    if (lastMove?.type !== "move" || lastMove.piece !== "pawn") return null;
+
+    // Square names look like "e7": the digit is the row, so a two-square step changes it by 2
+    const rowsMoved = Math.abs(Number(lastMove.from[1]) - Number(lastMove.to[1]));
+    if (rowsMoved !== 2) return null;
+
+    // An event since that move may have removed or replaced the pawn
+    const piece = allSquares[squareIndex(lastMove.to)].firstElementChild as HTMLElement | null;
+    return piece?.id === "pawn" ? piece : null;
+}
+
+/* True if a pawn moving to targetId would be capturing en passant */
+function isEnPassant(targetId: number): boolean {
+    // Pawns moving like rooks (event) don't capture en passant
+    if (draggedElement?.id !== "pawn" || eventRules.pawnsAsRooks[playerTurn]) return false;
+    const pawn = enPassantPawn();
+    if (!pawn) return false;
+    // We land on the square the pawn skipped over, one row behind it from its side
+    const pawnId = Number(pawn.parentElement!.getAttribute("square-id"));
+    return targetId === pawnId + width;
 }
 
 function checkIfValid(target: HTMLElement): boolean {
