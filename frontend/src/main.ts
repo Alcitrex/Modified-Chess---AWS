@@ -1,13 +1,15 @@
 import "./style.css";
-import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs} from "./pieces";
+import { King, Queen, Bishop, Knight, Rook, Pawn, Bombs } from "./pieces";
 import { events, eventRules, explodeBomb, prismBeam } from "./event";
+import eventWeights from "./probabilities.json";
 import { compareBoards, placePiece, readBoard, squareIndex, squareName, squarePosition, writeBoard } from "./record/board";
 import { replay } from "./record/replay";
 import { deleteSavedGame, loadGame, saveGame } from "./record/storage";
 import { requireLogin } from "./login";
 import type { Color, LogEntry, PieceType } from "./record/types";
 
-
+// weight of all the events
+const totalEventWeight = Object.values(eventWeights).reduce((sum, w) => sum + w, 0);
 const gameBoard = document.querySelector<HTMLElement>("#gameboard")!;
 const gameOptions = document.querySelector<HTMLElement>("#game-options")!;
 const playerDetails = document.querySelector<HTMLElement>("#player")!;
@@ -384,11 +386,28 @@ const option2 = document.querySelector<HTMLButtonElement>("#option2")!;
 const option3 = document.querySelector<HTMLButtonElement>("#option3")!;
 const optionButtons = [option1, option2, option3];
 
+// picks an event accounting for weight
+function pickEvent() {
+    const roll = Math.random() * totalEventWeight;
+    let runningWeight = 0;
+    for (const [name, weight] of Object.entries(eventWeights)) {
+        runningWeight += weight;
+        if (runningWeight > roll) {
+            return events.find(ev => ev.name === name)!;
+        }
+    }
+    return events[events.length - 1];
+}
+
 //Added functions that werent in original
 function showOptions(): void {
     if (checkForWin()) return; /*If theres a win, you dont want to show the thing anyways*/
     gameOptions.classList.add("visible");
-    const picks = [...events].sort(() => Math.random() - 0.5);
+    const picks: typeof events = [];
+    while (picks.length < optionButtons.length) {
+    const ev = pickEvent();
+    if (!picks.includes(ev)) picks.push(ev);
+    }
 
     optionButtons.forEach((button, i) => {
         const ev = picks[i];
