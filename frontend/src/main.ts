@@ -198,12 +198,20 @@ const STRAIGHT = [width, -width, 1, -1];   /*So since the board is a grid, we ca
 const DIAGONAL = [width + 1, width - 1, -width + 1, -width - 1];
 const EIGHT_DIRECTIONS = [width, -width, 1, -1, width + 1, width - 1, -width + 1, -width - 1];
 
+function columnDistance(a: number, b: number): number {
+    return Math.abs((a % width) - (b % width));
+}
+
 /*So this function is generally for the pieces that can go really long distances like the bishop rook and the queen
 I just optimized it here because seriously the original lines were LONG*/
 function checkDirections(startId: number, targetId: number, directions: number[]): boolean {
     for (const d of directions) {
+        let squareId = startId;
         for (let step = 1; step < width; step++) {
-            const squareId = startId + d * step;
+            const next = squareId + d;
+            // prevents pieces from wrapping
+            if (next < 0 || next >= width * width || columnDistance(squareId, next) > 1) break;
+            squareId = next;
             if (squareId === targetId) return true;
             if (occupied(squareId)) break;            /*This means we met another piece on the way to the target id, for pieces that dont allow jumping this fails*/
         }
@@ -418,7 +426,7 @@ function recordEvent(name: string, boardBefore: string): void {
 }
 
 function hideOptions(): void {
-    optionsOpen = false;  
+    optionsOpen = false;
     gameOptions.classList.remove("visible");
 }
 
