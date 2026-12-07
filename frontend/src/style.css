@@ -80,6 +80,11 @@ path {
     grid-area: board;     /* placed inside .board-frame */
 }
 
+/* Prevent event and error messages from moving board */
+#err, #info-display {
+    min-height: 1.5em;
+}
+
 #game-options {
     display: none;
     position: absolute;
