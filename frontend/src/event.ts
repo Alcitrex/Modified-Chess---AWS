@@ -271,6 +271,17 @@ export function TacticalNuke(): string {
     return "Tactical Nuke Incoming on " + findLetter(centerCol) + centerRow;
 }
 
+// Knightmare: every piece of the activating player except the king becomes a knight
+export function knightmare(color: Color): string {
+    squares().forEach(sq => {
+        const piece = sq.firstElementChild;
+        if (piece && piece.id !== "king" && piece.firstElementChild?.classList.contains(color)) {
+            placePiece(sq, Knight, color);
+        }
+    });
+    return "Knightmare! All of " + color + " pieces are now knights!";
+}
+
 // the list main.ts picks from
 export const events = [
     { name: "Cactus Bomb", run: bombDeployed },
@@ -284,4 +295,5 @@ export const events = [
     { name: "Knighting", run: Knighting},
     { name: "Tactical Nuke", run: TacticalNuke },
     { name: "Terra Blade", run: BestowTerraBlade },
+    { name: "Knightmare", run: knightmare },
 ];
