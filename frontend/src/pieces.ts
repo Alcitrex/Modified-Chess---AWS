@@ -6,9 +6,12 @@ import bishopSvg from "./assets/pieces/bishop.svg?raw";
 import knightSvg from "./assets/pieces/knight.svg?raw";
 import rookSvg from "./assets/pieces/rook.svg?raw";
 import pawnSvg from "./assets/pieces/pawn.svg?raw";
+
+// custom assets
 import cBombs from "./assets/pieces/67cactusbombs.png";
 import monkey from "./assets/pieces/monkey.png";
 import TheLastPrism from "./assets/pieces/TheLastPrism.png";
+import terraBlade from "./assets/pieces/terra-blade.png";
 
 const piece = (id: string, svg: string): string =>
   `<div class="piece" id="${id}">${svg.trim()}</div>`;
@@ -21,4 +24,5 @@ export const Rook = piece("rook", rookSvg);
 export const Pawn = piece("pawn", pawnSvg);
 export const Bombs = `<div class="piece" id="bombs"><img src="${cBombs}" alt="bombs"></div>`;
 export const Monkey = `<div class="piece" id="monkey"><img src="${monkey}" alt="monkey"></div>`;
-export const LastPrism = `<div class="lastprism" id="lastprism"><img src="${TheLastPrism}" alt="TheLastPrism"></div>`
+export const LastPrism = `<div class="piece" id="lastprism"><img src="${TheLastPrism}" alt="TheLastPrism"></div>`;
+export const TerraBlade = `<div class="piece" id="terrablade"><img src="${terraBlade}" alt="terraBlade"></div>`;
