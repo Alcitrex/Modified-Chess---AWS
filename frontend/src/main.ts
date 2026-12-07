@@ -114,44 +114,52 @@ function dragdrop(e: DragEvent): void {
         piece: draggedElement.id as PieceType,
     };
 
-    if (correctTurn) {
-        // must check this condition
-        if (takenByOpponent && valid) {
-            target.parentElement!.append(draggedElement);
-            target.remove();
-            finishMove(move);
-            return;
-        }
-        if (taken && !takenByOpponent) {
-            err.textContent = "Can not go there";
-            setTimeout(() => {
-                err.textContent = "";
-            }, 2000);
-            return;
-        }
-        if (valid) {
-            // En passant lands on an empty square, so the captured pawn has to be removed separately.
-            // Checked before moving, while the game log still shows the opponent's two-square step.
-            const enPassantVictim = isEnPassant(Number(move.toSquare.getAttribute("square-id")))
-                ? enPassantPawn()
-                : null;
-            target.append(draggedElement);
-            enPassantVictim?.remove();
-            /*the units we add can have abilities so we can check for them here*/
-            const unitDraggedName = draggedElement?.id;
-            if (draggedElement?.id === 'bombs') {
-                const bombId = Number(draggedElement.parentElement!.getAttribute("square-id"));
-                explodeBomb(bombId, playerTurn);
-            }
-            if (draggedElement?.id === 'lastprism') {
-                const prismId = Number(draggedElement.parentElement!.getAttribute("square-id"));
-                const startId = Number(startPositionId);
-                prismBeam(startId, prismId, playerTurn);
-            }
-            finishMove(move);
-            return;
-        }
+    if (!correctTurn) return;
+
+    if (draggedElement.id === "terrablade") {
+        if (!valid || !takenByOpponent) return;
+        target.remove();
+        finishMove(move);
+        return;
     }
+
+    // must check this condition
+    if (takenByOpponent && valid) {
+        target.parentElement!.append(draggedElement);
+        target.remove();
+        finishMove(move);
+        return;
+    }
+
+    if (taken && !takenByOpponent) {
+        err.textContent = "Can not go there";
+        setTimeout(() => {
+            err.textContent = "";
+        }, 2000);
+        return;
+    }
+
+  if (!valid) return;
+
+    // En passant lands on an empty square, so the captured pawn has to be removed separately.
+    // Checked before moving, while the game log still shows the opponent's two-square step.
+    const enPassantVictim = isEnPassant(Number(move.toSquare.getAttribute("square-id")))
+        ? enPassantPawn() : null;
+    target.append(draggedElement);
+    enPassantVictim?.remove();
+    /*the units we add can have abilities so we can check for them here*/
+    const unitDraggedName = draggedElement?.id;
+    if (draggedElement?.id === 'bombs') {
+        const bombId = Number(draggedElement.parentElement!.getAttribute("square-id"));
+        explodeBomb(bombId, playerTurn);
+    }
+    if (draggedElement?.id === 'lastprism') {
+        const prismId = Number(draggedElement.parentElement!.getAttribute("square-id"));
+        const startId = Number(startPositionId);
+        prismBeam(startId, prismId, playerTurn);
+    }
+
+    finishMove(move);
 }
 
 /* Runs once a piece has landed. A pawn on the last row waits for a promotion choice first. */
@@ -301,17 +309,18 @@ function checkIfValid(target: HTMLElement): boolean {
             }
             break;
 
-        case 'bishop':
-            return checkDirections(startId, targetId, DIAGONAL);
-        case 'lastprism': /* fall through to rook movement*/
-        case 'rook':
-            return checkDirections(startId, targetId, STRAIGHT);
-        case 'queen':
-           return checkDirections(startId, targetId, EIGHT_DIRECTIONS);
-        case 'monkey': /*fall through to king movement*/
-        case 'bombs': /*fall through to king movement*/
-        case 'king':
-            if (
+                    case 'bishop':
+                        return checkDirections(startId, targetId, DIAGONAL);
+                    case 'terrablade': /* fall through to rook movement*/
+                    case 'lastprism': /* fall through to rook movement*/
+                    case 'rook':
+                        return checkDirections(startId, targetId, STRAIGHT);
+                    case 'queen':
+                       return checkDirections(startId, targetId, EIGHT_DIRECTIONS);
+                    case 'monkey': /*fall through to king movement*/
+                    case 'bombs': /*fall through to king movement*/
+                    case 'king':
+                        if (
                 startId + 1 === targetId ||
                 startId - 1 === targetId ||
                 startId + width === targetId ||

@@ -1,4 +1,4 @@
-import { Pawn, Bombs, Queen, Rook, Bishop, Monkey, Knight, King, LastPrism } from "./pieces";
+import { Pawn, Bombs, Queen, Rook, Bishop, Monkey, Knight, King, LastPrism, TerraBlade } from "./pieces";
 
 type Color = "black" | "white";
 
@@ -97,7 +97,7 @@ export function prismBeam(startId: number, prismId: number, prismColor: Color): 
     }
     else if ((prismId - startId) % 8 === 0 && prismId != startId) {
         step = prismId > startId ? 8 : -8;
-    } 
+    }
     else {
         return;
     }
@@ -154,7 +154,7 @@ export function sheerChaos(): string {
 export function returnToMonkey(color: Color): string {
     squares().forEach(sq => {
         if (sq.firstElementChild?.id === "pawn" && sq.firstElementChild.firstElementChild?.classList.contains(color)){
-            placePiece(sq, Monkey, color);  
+            placePiece(sq, Monkey, color);
         }    /*If player color, turn pawn into monkey of same color*/
     });
     return `${color} pawns are now monkeys`;
@@ -186,7 +186,7 @@ export function swapPieces(): string {
         pieceA.appendChild(pieceImgB);
         pieceB.appendChild(pieceImgA);
     }
-    return 'Swapped piece at ' + letterA + rowA + " with piece at " + letterB + rowB; 
+    return 'Swapped piece at ' + letterA + rowA + " with piece at " + letterB + rowB;
 }
 
 // Promote a pawn can make pawns switch to a different color. This is intended.
@@ -197,7 +197,7 @@ export function promoteAPawn(): string {
         return "<insert shock emoji> ain't no pawns to promote dawg!"
     const randomIndex = Math.floor(Math.random() * pawnSquares.length);
     const targetSquare = pawnSquares[randomIndex];
-    // Soon: Promotions are being limited to base chess ranks, 
+    // Soon: Promotions are being limited to base chess ranks,
     // no king upgrades, don't want to confuse winning logic.
     const promotions = ["knight", "rook", "bishop", "queen"];
     const color: Color = Math.random() < 0.5? "white" : "black";
@@ -226,7 +226,16 @@ export function TheLastPrism(): string {
     const spot = emptySquares[Math.floor(Math.random() * emptySquares.length)];
     const color: Color = Math.random() < 0.5? "white" : "black";
     placePiece(spot, LastPrism, color);
-    return "The \"LAST PRISM\" has been bestowed upon " + color; 
+    return "The \"LAST PRISM\" has been bestowed upon " + color;
+}
+
+// Terra Blade: reskin of The Last Prism
+export function BestowTerraBlade(): string {
+    const emptySquares = squares().filter((sq) => !sq.firstChild)
+    const spot = emptySquares[Math.floor(Math.random() * emptySquares.length)];
+    const color: Color = Math.random() < 0.5? "white" : "black";
+    placePiece(spot, TerraBlade, color);
+    return "The Terra Blade has been bestowed upon " + color + ".";
 }
 
 export function Knighting(): string {
@@ -273,5 +282,6 @@ export const events = [
     { name: "Promote A Pawn", run: promoteAPawn},
     { name: "THE LAST PRISM", run: TheLastPrism},
     { name: "Knighting", run: Knighting},
-    { name: "Tactical Nuke", run: TacticalNuke},
+    { name: "Tactical Nuke", run: TacticalNuke },
+    { name: "Terra Blade", run: BestowTerraBlade },
 ];
