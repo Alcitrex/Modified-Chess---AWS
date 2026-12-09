@@ -60,7 +60,7 @@ Access is enforced server-side by the Cognito JWT authorizer. Never put real sec
 - Passwords need 8+ characters with a lowercase letter and a number (`password_policy` in `chess_stack.py`). Usernames are case-insensitive.
 - The frontend (`src/auth.ts`, `src/login.ts`) calls Cognito directly with `USER_PASSWORD_AUTH` over HTTPS, so there is no auth library. Tokens live in `localStorage`; saves send the ID token to `/game`.
 
-## Backend: work on it
+## Backend:
 
 ```bash
 cd backend
